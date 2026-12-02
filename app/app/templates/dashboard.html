@@ -65,7 +65,7 @@
                             </span>
                         </td>
                         <td>{{ item.id }}</td>
-                        <td>{{ item.prioridade }}</td>
+                        <td>{{ prioridades.get(item.prioridade, "Não definida") }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

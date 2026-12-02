@@ -23,6 +23,8 @@ Prioridades = {
     2: "Alta",
     3: "Urgente"
 }
+
+
 def registrar_atividade(
     subject,
     origem="Site",

@@ -1,4 +1,4 @@
-
+import json
 from flask import (
     Blueprint, render_template, request, jsonify, url_for, redirect
     )
@@ -211,7 +211,7 @@ def envio():
             subject=dados["subject"],
             origem=dados.get("origem", "API"),
             prioridade=dados.get("prioridade", 0),
-            responsavel=dados.get("responsavel")
+            responsavel=dados.get("responsavel","Não designado")
         )
 
         return jsonify({
@@ -239,20 +239,32 @@ def atualizar_status():
 
     dados = request.get_json()
 
+    if isinstance(dados, str):
+        dados = json.loads(dados)
+
+    if not isinstance(dados, dict):
+        return jsonify({
+            "erro": "Envie um objeto JSON válido."
+        }), 400
+
     if not dados:
         return jsonify({
             "erro": "Envie um JSON válido"
         }), 400
 
+    print("CONTENT TYPE:", request.content_type)
+    print("CORPO RECEBIDO:", request.get_data(as_text=True))
+    print("JSON INTERPRETADO:", request.get_json(silent=True))
+    
     # Identifica a atividade que será atualizada
     atividade_id = dados.get("id")
-
+    
     if not atividade_id:
         return jsonify({
             "erro": "O campo id é obrigatório"
         }), 400
 
-    alteracao = db.session.get(Activity, atividade_id)
+    alteracao = db.session.get(Activity, int(atividade_id))
 
     if not alteracao:
         return jsonify({
@@ -284,6 +296,7 @@ def atualizar_status():
             "erro": "Erro ao atualizar atividade",
             "detalhes": str(e)
         }), 500
+    
 @main.route("/api/tudo")
 def Consulta_total():
     atividades = Activity.query.order_by(
